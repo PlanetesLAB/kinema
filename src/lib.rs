@@ -11,10 +11,10 @@
 //! - Plane angles ($\mathrm{PA}$, $i$, $\phi$, and celestial offsets
 //!   $\Delta\alpha, \Delta\delta$) use [`spectre::beam::Angle`].
 //! - Velocities ($v_\phi, v_R, v_z, v_{\mathrm{los}}, v_{\mathrm{sys}}$) are in
-//!   $\mathrm{m\,s^{-1}}$ (positive away from the observer).
+//!   $\mathrm{m\thinspace s^{-1}}$ (positive away from the observer).
 //! - Stellar and disk masses are in $M_\odot$ and source distances are in
 //!   $\mathrm{pc}$, with small-angle sky conversion
-//!   $x\,[\mathrm{au}] = \theta\,[\mathrm{arcsec}] \cdot d\,[\mathrm{pc}]$.
+//!   $x\thinspace[\mathrm{au}] = \theta\thinspace[\mathrm{arcsec}] \cdot d\thinspace[\mathrm{pc}]$.
 
 #![doc(
     html_root_url = "https://docs.planeteslab.org/kinema/",

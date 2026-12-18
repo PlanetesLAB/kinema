@@ -12,52 +12,52 @@
 //! - **Position angle:** $\mathrm{PA} \in [0, 2\pi)$ measured East of North
 //!   (counterclockwise on sky from $+\Delta\delta$ toward $+\Delta\alpha$) to
 //!   the **redshifted** semi-major axis.
-//! - **Rotated sky frame $(x', y')$:** Involutory sky-to-major/minor rotation
-//!   placing $+x'$ along $\mathrm{PA}$ and $+y'$ at $\mathrm{PA} + 90^\circ$
+//! - **Rotated sky frame $(x^{\prime}, y^{\prime})$:** Involutory sky-to-major/minor rotation
+//!   placing $+x^{\prime}$ along $\mathrm{PA}$ and $+y^{\prime}$ at $\mathrm{PA} + 90^\circ$
 //!   (counterclockwise on sky):
 //!
-//!   $$x' = \Delta\alpha \sin\mathrm{PA} + \Delta\delta \cos\mathrm{PA}, \qquad y' = \Delta\alpha \cos\mathrm{PA} - \Delta\delta \sin\mathrm{PA},$$
+//!   $$x^{\prime} = \Delta\alpha \sin\mathrm{PA} + \Delta\delta \cos\mathrm{PA}, \qquad y^{\prime} = \Delta\alpha \cos\mathrm{PA} - \Delta\delta \sin\mathrm{PA},$$
 //!
-//!   $$\Delta\alpha = x' \sin\mathrm{PA} + y' \cos\mathrm{PA}, \qquad \Delta\delta = x' \cos\mathrm{PA} - y' \sin\mathrm{PA}.$$
+//!   $$\Delta\alpha = x^{\prime} \sin\mathrm{PA} + y^{\prime} \cos\mathrm{PA}, \qquad \Delta\delta = x^{\prime} \cos\mathrm{PA} - y^{\prime} \sin\mathrm{PA}.$$
 //! - **Disk cylindrical frame $(R, \phi, z)$ and signed inclination
 //!   $i \in [-\pi/2, \pi/2]$:** Right-handed disk basis
-//!   $(\hat{x}_d, \hat{y}_d, \hat{z}_d)$ with $\hat{x}_d = \hat{x}'$,
-//!   $\hat{y}_d = \cos i\,\hat{y}' + \sin i\,\hat{n}_{\mathrm{away}}$, and
-//!   $\hat{z}_d = \sin i\,\hat{y}' - \cos i\,\hat{n}_{\mathrm{away}}$
-//!   (so $+z$ faces the observer when $|i| < \pi/2$):
+//!   $(\hat{x}\_d, \hat{y}\_d, \hat{z}\_d)$ with $\hat{x}\_d = \hat{x}^{\prime}$,
+//!   $\hat{y}\_d = \cos i\thinspace\hat{y}^{\prime} + \sin i\thinspace\hat{n}\_{\mathrm{away}}$, and
+//!   $\hat{z}\_d = \sin i\thinspace\hat{y}^{\prime} - \cos i\thinspace\hat{n}\_{\mathrm{away}}$
+//!   (so $+z$ faces the observer when $\lvert i \rvert < \pi/2$):
 //!
-//!   $$x' = R\cos\phi, \qquad y' = R\sin\phi \cos i + z\sin i, \qquad z_{\mathrm{away}} = R\sin\phi \sin i - z\cos i.$$
+//!   $$x^{\prime} = R\cos\phi, \qquad y^{\prime} = R\sin\phi \cos i + z\sin i, \qquad z_{\mathrm{away}} = R\sin\phi \sin i - z\cos i.$$
 //! - **Line-of-sight velocity (positive away from observer):**
 //!
 //!   $$v_{\mathrm{los}}(R, \phi, z) = v_{\mathrm{sys}} + v_\phi \cos\phi \sin i + v_R \sin\phi \sin i - v_z \cos i.$$
 //!
-//!   For $i > 0$, the near side lies at $-y'$ ($\mathrm{PA} - 90^\circ$), the
-//!   far side lies at $+y'$ ($\mathrm{PA} + 90^\circ$), an elevated upper
-//!   surface ($z > 0$) projects toward $+y'$, and redshifted emission at
+//!   For $i > 0$, the near side lies at $-y^{\prime}$ ($\mathrm{PA} - 90^\circ$), the
+//!   far side lies at $+y^{\prime}$ ($\mathrm{PA} + 90^\circ$), an elevated upper
+//!   surface ($z > 0$) projects toward $+y^{\prime}$, and redshifted emission at
 //!   $\phi = 0$ corresponds to $v_\phi > 0$ (counterclockwise on sky). For
-//!   $i < 0$, the near side lies at $+y'$ ($\mathrm{PA} + 90^\circ$), an
-//!   elevated upper surface projects toward $-y'$, and redshifted emission at
+//!   $i < 0$, the near side lies at $+y^{\prime}$ ($\mathrm{PA} + 90^\circ$), an
+//!   elevated upper surface projects toward $-y^{\prime}$, and redshifted emission at
 //!   $\phi = 0$ corresponds to $v_\phi < 0$ (clockwise on sky), preserving
 //!   $v_\phi \sin i > 0$ at $\phi = 0$.
 //!
 //! # Conversions to upstream tools
 //!
 //! Denoting `kinema`'s canonical parameters by
-//! $(\mathrm{PA}_K, i_K, \phi_K, z_K, v_{\phi,K}, v_{R,K}, v_{z,K})$:
+//! $(\mathrm{PA}\_K, i_K, \phi_K, z_K, v_{\phi,K}, v_{R,K}, v_{z,K})$:
 //!
 //! | Tool | $\mathrm{PA}$ | Inclination | Disk coordinates and velocities |
 //! | :--- | :--- | :--- | :--- |
-//! | `ConeRot` | $\mathrm{PA}_{\mathrm{CR}} = \mathrm{PA}_K$ | $i_{\mathrm{CR}} = i_K$ ($|i_{\mathrm{CR}}| \le \pi/2$); $i_K = \pi - i_{\mathrm{CR}}$ ($i_{\mathrm{CR}} > \pi/2$) | $(y_{\mathrm{rot}}, x_{\mathrm{rot}}) = (x'_K, y'_K)$; exact 1:1 for $|i_{\mathrm{CR}}| \le \pi/2$. For $i_{\mathrm{CR}} > \pi/2$: $\phi_K = -\theta$, $v_{\phi,K} = v_\phi$, $v_{R,K} = -v_R$, $v_{z,K} = -v_z$. |
-//! | `onion` | $\mathrm{PA}_{\mathrm{on}} = \mathrm{PA}_K$ | $i_{\mathrm{on}} = |i_K|$, $\mathrm{hdir} = \operatorname{sgn}(i_K)$ | Rotated sky axes match $(+x'_K, +y'_K)$; height stored as $|z_K|$. |
-//! | `eddy` / `gofish` | $\mathrm{PA} = \mathrm{PA}_K$ | $i = -i_K$ | $\theta = \phi_K$, $z = z_K$, $v_{\phi,K} = \operatorname{sgn}(i_K) v_\phi$, $v_{R,K} = v_r$, $v_{z,K} = v_z$. |
-//! | `disksurf` | $\mathrm{PA}_{\mathrm{ds}} = \mathrm{PA}_K$ | $i_{\mathrm{ds}} = -i_K$ | Rotated frame $(x_{\mathrm{ds}}, y_{\mathrm{ds}}) = (+x'_K, -y'_K)$, $z_{\mathrm{ds}} = z_K$, $v_{\mathrm{int}} = |v_{\phi,K}|$. |
-//! | `alfahor` | $\mathrm{pa}_{\mathrm{af}} = -\operatorname{sgn}(i_K)\,\mathrm{PA}_K$ ($\mathrm{PA}_K > 0$) | $i_{\mathrm{af}} = |i_K|$ | Rotated axes equal $\operatorname{sgn}(i_K)(x'_K, y'_K)$; $h = z_K \ge 0$. |
-//! | `dynamite` | $\mathrm{PA}_{\mathrm{dy}} = \mathrm{PA}_K$ | $\mathrm{inc}_{\mathrm{dy}} = |i_K|$, $\mathrm{inc\_sign} = -\operatorname{sgn}(i_K)$ | Rotated axes equal $-\mathrm{inc\_sign}(x'_K, y'_K)$; $h = z_K \ge 0$. |
-//! | `discminer` | $\mathrm{PA}_{\mathrm{DM}} = \mathrm{PA}_K + \pi/2$ (if $s_v \operatorname{sgn}(i_{\mathrm{DM}}) > 0$) or $\mathrm{PA}_K - \pi/2$ (if $< 0$) | $i_{\mathrm{DM}} = -i_K$ (first branch) or $+i_K$ (second branch) | Sky $(x_{\mathrm{sky}}, y_{\mathrm{sky}}) = (-\Delta\alpha, +\Delta\delta)$; $\phi_{\mathrm{DM}} = \phi_K$ (first) or $\phi_K + \pi$ (second); $z_{\mathrm{DM}} = z_K$, $v_{\phi,K} = -v_{\phi,\mathrm{DM}}$, $v_{R,K} = v_{R,\mathrm{DM}}$, $v_{z,K} = v_{z,\mathrm{DM}}$. |
-//! | `warpfitter` | $\delta\mathrm{PA} = \delta\mathrm{PA}_K$ | $\delta i = \delta i_K$ | Direct match for $(\delta i, \delta\mathrm{PA})$ under the same $(i_0, \phi)$. |
-//! | `SLAM` | $\mathrm{PA}_K = \mathrm{PA}_{\mathrm{PV}}$ (`'13'`) or $+180^\circ$ (`'24'`); EoN in `channelfit` / `velgrad` | Unsigned $i \in [0, \pi/2]$ (`pvfitting`: $i \in [0, \pi]$) | `utils.rot` yields $(s, t) = (y'_K, x'_K)$; `channelfit` has $\mathrm{sign}_{\mathrm{maj}} = +1$, $\mathrm{sign}_{\mathrm{min}} = \operatorname{sgn}(i_K)$. |
-//! | `keplerian_mask` / `wrinkleology` / `csalt` | $\mathrm{PA} = \mathrm{PA}_K$ | $i = -i_K$ | $y_{\mathrm{rot}} = R\sin t\cos i - z\sin i$; $v_{\phi,K} = -\operatorname{sgn}(i)\,v_\theta$. |
-//! | `wakeflow` / `spiralmoments` | $\mathrm{PA}_{\mathrm{sm}} = \mathrm{PA}_K + \pi/2$ | $i_{\mathrm{sm}} = -i_K$ | Sky $(x_{\mathrm{sm}}, y_{\mathrm{sm}}) = (-\Delta\alpha, +\Delta\delta)$, $\phi + \phi_{\mathrm{off}} = \phi_K$, $z_{\mathrm{away}} = -z_{\mathrm{inc}}$. |
+//! | `ConeRot` | $\mathrm{PA}\_{\mathrm{CR}} = \mathrm{PA}\_K$ | $i_{\mathrm{CR}} = i_K$ ($\lvert i_{\mathrm{CR}} \rvert \le \pi/2$); $i_K = \pi - i_{\mathrm{CR}}$ ($i_{\mathrm{CR}} > \pi/2$) | $(y_{\mathrm{rot}}, x_{\mathrm{rot}}) = (x^{\prime}\_K, y^{\prime}\_K)$; exact 1:1 for $\lvert i_{\mathrm{CR}} \rvert \le \pi/2$. For $i_{\mathrm{CR}} > \pi/2$: $\phi_K = -\theta$, $v_{\phi,K} = v_\phi$, $v_{R,K} = -v_R$, $v_{z,K} = -v_z$. |
+//! | `onion` | $\mathrm{PA}\_{\mathrm{on}} = \mathrm{PA}\_K$ | $i_{\mathrm{on}} = \lvert i_K \rvert$, `hdir` $= \operatorname{sgn}(i_K)$ | Rotated sky axes match $(+x^{\prime}\_K, +y^{\prime}\_K)$; height stored as $\lvert z_K \rvert$. |
+//! | `eddy` / `gofish` | $\mathrm{PA} = \mathrm{PA}\_K$ | $i = -i_K$ | $\theta = \phi_K$, $z = z_K$, $v_{\phi,K} = \operatorname{sgn}(i_K)\thinspace v_\phi$, $v_{R,K} = v_r$, $v_{z,K} = v_z$. |
+//! | `disksurf` | $\mathrm{PA}\_{\mathrm{ds}} = \mathrm{PA}\_K$ | $i_{\mathrm{ds}} = -i_K$ | Rotated frame $(x_{\mathrm{ds}}, y_{\mathrm{ds}}) = (+x^{\prime}\_K, -y^{\prime}\_K)$, $z_{\mathrm{ds}} = z_K$, $v_{\mathrm{int}} = \lvert v_{\phi,K} \rvert$. |
+//! | `alfahor` | $\mathrm{pa}\_{\mathrm{af}} = -\operatorname{sgn}(i_K)\thinspace\mathrm{PA}\_K$ ($\mathrm{PA}\_K > 0$) | $i_{\mathrm{af}} = \lvert i_K \rvert$ | Rotated axes equal $\operatorname{sgn}(i_K)(x^{\prime}\_K, y^{\prime}\_K)$; $h = z_K \ge 0$. |
+//! | `dynamite` | $\mathrm{PA}\_{\mathrm{dy}} = \mathrm{PA}\_K$ | $\mathrm{inc}\_{\mathrm{dy}} = \lvert i_K \rvert$, `inc_sign` $= -\operatorname{sgn}(i_K)$ | Rotated axes equal $\operatorname{sgn}(i_K)(x^{\prime}\_K, y^{\prime}\_K)$; $h = z_K \ge 0$. |
+//! | `discminer` | $\mathrm{PA}\_{\mathrm{DM}} = \mathrm{PA}\_K + \pi/2$ (if $s_v \operatorname{sgn}(i_{\mathrm{DM}}) > 0$) or $\mathrm{PA}\_K - \pi/2$ (if $s_v \operatorname{sgn}(i_{\mathrm{DM}}) < 0$) | $i_{\mathrm{DM}} = -i_K$ (first branch) or $+i_K$ (second branch) | Sky $(x_{\mathrm{sky}}, y_{\mathrm{sky}}) = (-\Delta\alpha, +\Delta\delta)$; $\phi_{\mathrm{DM}} = \phi_K$ (first) or $\phi_K + \pi$ (second); $z_{\mathrm{DM}} = z_K$, $v_{\phi,K} = -v_{\phi,\mathrm{DM}}$, $v_{R,K} = v_{R,\mathrm{DM}}$, $v_{z,K} = v_{z,\mathrm{DM}}$. |
+//! | `warpfitter` | $\delta\mathrm{PA} = \delta\mathrm{PA}\_K$ | $\delta i = \delta i_K$ | Direct match for $(\delta i, \delta\mathrm{PA})$ under the same $(i_0, \phi)$. |
+//! | `SLAM` | $\mathrm{PA}\_K = \mathrm{PA}\_{\mathrm{PV}}$ (`'13'`) or $+180^\circ$ (`'24'`); EoN in `channelfit` / `velgrad` | Unsigned $i \in [0, \pi/2]$ (`pvfitting`: $i \in [0, \pi]$) | `utils.rot` yields $(s, t) = (y^{\prime}\_K, x^{\prime}\_K)$; `channelfit` has $\mathrm{sign}\_{\mathrm{maj}} = +1$, $\mathrm{sign}\_{\mathrm{min}} = \operatorname{sgn}(i_K)$. |
+//! | `keplerian_mask` / `wrinkleology` / `csalt` | $\mathrm{PA} = \mathrm{PA}\_K$ | $i = -i_K$ | $y_{\mathrm{rot}} = R\sin t\cos i - z\sin i$; $v_{\phi,K} = -\operatorname{sgn}(i)\thinspace v_\theta$. |
+//! | `wakeflow` / `spiralmoments` | $\mathrm{PA}\_{\mathrm{sm}} = \mathrm{PA}\_K + \pi/2$ | $i_{\mathrm{sm}} = -i_K$ | Sky $(x_{\mathrm{sm}}, y_{\mathrm{sm}}) = (-\Delta\alpha, +\Delta\delta)$, $\phi + \phi_{\mathrm{off}} = \phi_K$, $z_{\mathrm{away}} = -z_{\mathrm{inc}}$. |
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -178,7 +178,7 @@ impl SkyOffset {
     }
 
     /// Converts angular offsets to physical sky-plane offsets in $\mathrm{au}$
-    /// via $x\,[\mathrm{au}] = \theta\,[\mathrm{arcsec}] \cdot d\,[\mathrm{pc}]$.
+    /// via $x\thinspace[\mathrm{au}] = \theta\thinspace[\mathrm{arcsec}] \cdot d\thinspace[\mathrm{pc}]$.
     ///
     /// # Errors
     /// Returns [`KinemaError::InvalidDistance`] if `distance_pc` is non-positive
@@ -192,7 +192,7 @@ impl SkyOffset {
     }
 
     /// Converts physical sky-plane offsets in $\mathrm{au}$ to angular offsets
-    /// via $\theta\,[\mathrm{arcsec}] = x\,[\mathrm{au}] / d\,[\mathrm{pc}]$.
+    /// via $\theta\thinspace[\mathrm{arcsec}] = x\thinspace[\mathrm{au}] / d\thinspace[\mathrm{pc}]$.
     ///
     /// # Errors
     /// Returns [`KinemaError::InvalidDistance`] if `distance_pc` is non-positive
@@ -230,10 +230,10 @@ impl SkyPlaneAu {
     }
 
     /// Rotates sky-plane coordinates into the disk major/minor sky frame
-    /// $(x', y')$ aligned with position angle `pa` (East of North to the
+    /// $(x^{\prime}, y^{\prime})$ aligned with position angle `pa` (East of North to the
     /// redshifted major axis):
-    /// $x' = \Delta x_{\mathrm{E}}\sin\mathrm{PA} + \Delta y_{\mathrm{N}}\cos\mathrm{PA}$,
-    /// $y' = \Delta x_{\mathrm{E}}\cos\mathrm{PA} - \Delta y_{\mathrm{N}}\sin\mathrm{PA}$.
+    /// $x^{\prime} = \Delta x_{\mathrm{E}}\sin\mathrm{PA} + \Delta y_{\mathrm{N}}\cos\mathrm{PA}$,
+    /// $y^{\prime} = \Delta x_{\mathrm{E}}\cos\mathrm{PA} - \Delta y_{\mathrm{N}}\sin\mathrm{PA}$.
     #[must_use]
     pub fn rotate_to_major_axis(self, pa: Angle) -> RotatedSkyAu {
         let (sin_pa, cos_pa) = pa.as_rad().sin_cos();
@@ -243,7 +243,7 @@ impl SkyPlaneAu {
         }
     }
 
-    /// Inverse rotation from disk-aligned sky coordinates $(x', y')$ back to
+    /// Inverse rotation from disk-aligned sky coordinates $(x^{\prime}, y^{\prime})$ back to
     /// celestial East/North offsets in $\mathrm{au}$.
     #[must_use]
     pub fn from_major_axis(rotated: RotatedSkyAu, pa: Angle) -> Self {
@@ -268,17 +268,17 @@ impl SkyPlaneAu {
     }
 }
 
-/// Physical sky-plane coordinates $(x', y')$ in $\mathrm{au}$ aligned with the
+/// Physical sky-plane coordinates $(x^{\prime}, y^{\prime})$ in $\mathrm{au}$ aligned with the
 /// disk major and minor axes.
 ///
-/// $+x'$ (`major_au`) points along $\mathrm{PA}$ (East of North to the
-/// redshifted major axis), and $+y'$ (`minor_au`) points $90^\circ$
+/// $+x^{\prime}$ (`major_au`) points along $\mathrm{PA}$ (East of North to the
+/// redshifted major axis), and $+y^{\prime}$ (`minor_au`) points $90^\circ$
 /// counterclockwise on the sky ($\mathrm{PA} + 90^\circ$).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct RotatedSkyAu {
-    /// Coordinate $x'$ along the redshifted semi-major axis ($\mathrm{PA}$) in $\mathrm{au}$.
+    /// Coordinate $x^{\prime}$ along the redshifted semi-major axis ($\mathrm{PA}$) in $\mathrm{au}$.
     pub major_au: f64,
-    /// Coordinate $y'$ along $\mathrm{PA} + 90^\circ$ (CCW on sky) in $\mathrm{au}$.
+    /// Coordinate $y^{\prime}$ along $\mathrm{PA} + 90^\circ$ (CCW on sky) in $\mathrm{au}$.
     pub minor_au: f64,
 }
 
@@ -299,14 +299,14 @@ impl RotatedSkyAu {
 /// Disk-frame cylindrical coordinates $(R, \phi, z)$ in $\mathrm{au}$ and
 /// [`Angle`].
 ///
-/// $\phi = 0$ lies on the redshifted semi-major axis ($+x'$) and increases
-/// toward $+y'$ ($\mathrm{PA} + 90^\circ$). $z > 0$ lies on the upper
-/// (observer-facing) side of the midplane when $|i| < \pi/2$.
+/// $\phi = 0$ lies on the redshifted semi-major axis ($+x^{\prime}$) and increases
+/// toward $+y^{\prime}$ ($\mathrm{PA} + 90^\circ$). $z > 0$ lies on the upper
+/// (observer-facing) side of the midplane when $\lvert i \rvert < \pi/2$.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct CylindricalCoord {
     /// Cylindrical midplane radius $R \ge 0$ in $\mathrm{au}$.
     pub r_au: f64,
-    /// Disk azimuth $\phi$ measured from $+x'$ toward $+y'$.
+    /// Disk azimuth $\phi$ measured from $+x^{\prime}$ toward $+y^{\prime}$.
     pub phi: Angle,
     /// Height $z$ above the disk midplane in $\mathrm{au}$.
     pub z_au: f64,
@@ -488,7 +488,7 @@ impl DiskOrientation {
     }
 
     /// Converts an angular sky offset into disk-aligned physical sky
-    /// coordinates $(x', y')$ in $\mathrm{au}$ after subtracting
+    /// coordinates $(x^{\prime}, y^{\prime})$ in $\mathrm{au}$ after subtracting
     /// [`Self::center`].
     ///
     /// # Errors
@@ -505,7 +505,7 @@ impl DiskOrientation {
         Ok(sky.rotate_to_major_axis(self.pa))
     }
 
-    /// Converts disk-aligned physical sky coordinates $(x', y')$ in $\mathrm{au}$
+    /// Converts disk-aligned physical sky coordinates $(x^{\prime}, y^{\prime})$ in $\mathrm{au}$
     /// back into an angular sky offset including [`Self::center`].
     ///
     /// # Errors
@@ -524,13 +524,13 @@ impl DiskOrientation {
     }
 
     /// Rotates already-centered physical sky coordinates in $\mathrm{au}$
-    /// (for example from a `scorpia` physical-`AU` cube) into $(x', y')$.
+    /// (for example from a `scorpia` physical-`AU` cube) into $(x^{\prime}, y^{\prime})$.
     #[must_use]
     pub fn sky_plane_to_rotated(self, sky: SkyPlaneAu) -> RotatedSkyAu {
         sky.rotate_to_major_axis(self.pa)
     }
 
-    /// Rotates disk-aligned $(x', y')$ back to centered physical sky
+    /// Rotates disk-aligned $(x^{\prime}, y^{\prime})$ back to centered physical sky
     /// coordinates in $\mathrm{au}$.
     #[must_use]
     pub fn rotated_to_sky_plane(self, rotated: RotatedSkyAu) -> SkyPlaneAu {
@@ -538,7 +538,7 @@ impl DiskOrientation {
     }
 
     /// Projects a disk-frame cylindrical point $(R, \phi, z)$ onto the rotated
-    /// sky plane: $x' = R\cos\phi$, $y' = R\sin\phi\cos i + z\sin i$.
+    /// sky plane: $x^{\prime} = R\cos\phi$, $y^{\prime} = R\sin\phi\cos i + z\sin i$.
     #[must_use]
     pub fn project_disk_point(self, coord: CylindricalCoord) -> RotatedSkyAu {
         let (sin_phi, cos_phi) = coord.phi.as_rad().sin_cos();
