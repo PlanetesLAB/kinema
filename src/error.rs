@@ -29,6 +29,10 @@ pub enum KinemaError {
     #[error("cylindrical radius ({r_au} au) must be nonnegative and finite")]
     InvalidRadius { r_au: f64 },
 
+    /// Emitting surface parameters or tabulated grid are invalid.
+    #[error("invalid emitting surface: {0}")]
+    InvalidSurface(&'static str),
+
     /// Error propagated from [`spectre::beam`].
     #[error(transparent)]
     SpectreBeam(#[from] BeamError),
