@@ -85,6 +85,52 @@ pub struct RayIntersection {
     pub pa: Angle,
 }
 
+/// Any 3D disk geometry that maps centered sky-plane coordinates onto
+/// emitting-surface intersections.
+///
+/// Implemented for axisymmetric [`DiskGeometry`], radially warped
+/// [`WarpedDiskGeometry`], and references to any implementor so downstream
+/// grid deprojection, masking, profile extraction, and forward-modeling
+/// routines remain geometry-agnostic.
+pub trait SkyDeprojection {
+    /// Angular sky center of the disk.
+    #[must_use]
+    fn center(&self) -> SkyOffset;
+
+    /// Outer radial bound $R_{\max}$ in $\mathrm{au}$.
+    #[must_use]
+    fn r_max_au(&self) -> f64;
+
+    /// Front-most (observer-visible) intersection on `side` for centered
+    /// physical sky position `sky`, or `None` if the line of sight misses the
+    /// disk.
+    #[must_use]
+    fn deproject_sky(&self, sky: SkyPlaneAu, side: SurfaceSide) -> Option<RayIntersection>;
+
+    /// Front-most intersection across both upper and lower emitting surfaces
+    /// at centered physical sky position `sky`.
+    #[must_use]
+    fn visible_intersection_sky(&self, sky: SkyPlaneAu) -> Option<RayIntersection>;
+}
+
+impl<G: SkyDeprojection + ?Sized> SkyDeprojection for &G {
+    fn center(&self) -> SkyOffset {
+        (**self).center()
+    }
+
+    fn r_max_au(&self) -> f64 {
+        (**self).r_max_au()
+    }
+
+    fn deproject_sky(&self, sky: SkyPlaneAu, side: SurfaceSide) -> Option<RayIntersection> {
+        (**self).deproject_sky(sky, side)
+    }
+
+    fn visible_intersection_sky(&self, sky: SkyPlaneAu) -> Option<RayIntersection> {
+        (**self).visible_intersection_sky(sky)
+    }
+}
+
 /// Radial orientation profile $(i(R), \mathrm{PA}(R))$ of a warped disk.
 ///
 /// Implement this trait to couple parametric warps, hydrodynamic warp profiles,
@@ -637,6 +683,24 @@ impl<S: Surface> DiskGeometry<S> {
     }
 }
 
+impl<S: Surface> SkyDeprojection for DiskGeometry<S> {
+    fn center(&self) -> SkyOffset {
+        self.orientation.center()
+    }
+
+    fn r_max_au(&self) -> f64 {
+        self.r_max_au
+    }
+
+    fn deproject_sky(&self, sky: SkyPlaneAu, side: SurfaceSide) -> Option<RayIntersection> {
+        Self::deproject_sky(self, sky, side)
+    }
+
+    fn visible_intersection_sky(&self, sky: SkyPlaneAu) -> Option<RayIntersection> {
+        Self::visible_intersection_sky(self, sky)
+    }
+}
+
 /// Radially warped protoplanetary disk geometry pairing a sky center, a
 /// [`WarpProfile`] $(i(R), \mathrm{PA}(R))$, upper/lower emitting surfaces
 /// [`SurfacePair`], and an outer disk radius bound $R_{\max}$ in $\mathrm{au}$.
@@ -1002,6 +1066,24 @@ impl<W: WarpProfile, S: Surface> WarpedDiskGeometry<W, S> {
                 );
             }
         }
+    }
+}
+
+impl<W: WarpProfile, S: Surface> SkyDeprojection for WarpedDiskGeometry<W, S> {
+    fn center(&self) -> SkyOffset {
+        self.center
+    }
+
+    fn r_max_au(&self) -> f64 {
+        self.r_max_au
+    }
+
+    fn deproject_sky(&self, sky: SkyPlaneAu, side: SurfaceSide) -> Option<RayIntersection> {
+        Self::deproject_sky(self, sky, side)
+    }
+
+    fn visible_intersection_sky(&self, sky: SkyPlaneAu) -> Option<RayIntersection> {
+        Self::visible_intersection_sky(self, sky)
     }
 }
 

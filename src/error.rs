@@ -41,6 +41,10 @@ pub enum KinemaError {
     #[error("invalid velocity field: {0}")]
     InvalidVelocity(&'static str),
 
+    /// Profile extraction, masking, or shift-and-stack parameters are invalid.
+    #[error("invalid profile extraction: {0}")]
+    InvalidProfile(&'static str),
+
     /// Error propagated from [`spectre::beam`].
     #[error(transparent)]
     SpectreBeam(#[from] BeamError),
