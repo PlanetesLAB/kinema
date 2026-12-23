@@ -37,6 +37,10 @@ pub enum KinemaError {
     #[error("invalid disk geometry: {0}")]
     InvalidGeometry(&'static str),
 
+    /// Velocity field or pressure-support parameters are invalid.
+    #[error("invalid velocity field: {0}")]
+    InvalidVelocity(&'static str),
+
     /// Error propagated from [`spectre::beam`].
     #[error(transparent)]
     SpectreBeam(#[from] BeamError),
