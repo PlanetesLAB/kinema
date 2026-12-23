@@ -33,6 +33,10 @@ pub enum KinemaError {
     #[error("invalid emitting surface: {0}")]
     InvalidSurface(&'static str),
 
+    /// Disk geometry or warp parameters are invalid.
+    #[error("invalid disk geometry: {0}")]
+    InvalidGeometry(&'static str),
+
     /// Error propagated from [`spectre::beam`].
     #[error(transparent)]
     SpectreBeam(#[from] BeamError),

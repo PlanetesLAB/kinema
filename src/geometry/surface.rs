@@ -157,11 +157,7 @@ impl TabulatedSurface {
             }
         }
 
-        let coeffs = match kind {
-            TabulatedKind::Linear => Vec::new(),
-            TabulatedKind::CubicSpline => natural_cubic_second_derivatives(&r_au, &z_au),
-            TabulatedKind::Pchip => pchip_nodal_slopes(&r_au, &z_au),
-        };
+        let coeffs = tabulated_coeffs(&r_au, &z_au, kind);
 
         Ok(Self {
             r_au,
@@ -209,49 +205,7 @@ impl TabulatedSurface {
     }
 
     fn eval_cell(&self, cell: usize, r_au: f64) -> (f64, f64) {
-        let r0 = self.r_au[cell];
-        let r1 = self.r_au[cell + 1];
-        let z0 = self.z_au[cell];
-        let z1 = self.z_au[cell + 1];
-        let step = r1 - r0;
-
-        match self.kind {
-            TabulatedKind::Linear => {
-                let slope = (z1 - z0) / step;
-                (z0 + slope * (r_au - r0), slope)
-            }
-            TabulatedKind::CubicSpline => {
-                let weight_lo = (r1 - r_au) / step;
-                let weight_hi = (r_au - r0) / step;
-                let y2_0 = self.coeffs[cell];
-                let y2_1 = self.coeffs[cell + 1];
-                let height = weight_lo * z0
-                    + weight_hi * z1
-                    + ((weight_lo * weight_lo * weight_lo - weight_lo) * y2_0
-                        + (weight_hi * weight_hi * weight_hi - weight_hi) * y2_1)
-                        * (step * step / 6.0);
-                let slope = (z1 - z0) / step
-                    - ((3.0 * weight_lo * weight_lo - 1.0) * y2_0
-                        - (3.0 * weight_hi * weight_hi - 1.0) * y2_1)
-                        * (step / 6.0);
-                (height, slope)
-            }
-            TabulatedKind::Pchip => {
-                let frac = (r_au - r0) / step;
-                let one_minus_frac = 1.0 - frac;
-                let d0 = self.coeffs[cell];
-                let d1 = self.coeffs[cell + 1];
-                let h00 = (1.0 + 2.0 * frac) * one_minus_frac * one_minus_frac;
-                let h10 = frac * one_minus_frac * one_minus_frac;
-                let h01 = frac * frac * (3.0 - 2.0 * frac);
-                let h11 = frac * frac * (frac - 1.0);
-                let height = h00 * z0 + h10 * step * d0 + h01 * z1 + h11 * step * d1;
-                let slope = (6.0 * frac * one_minus_frac / step) * (z1 - z0)
-                    + (3.0 * frac * frac - 4.0 * frac + 1.0) * d0
-                    + frac * (3.0 * frac - 2.0) * d1;
-                (height, slope)
-            }
-        }
+        eval_tabulated_cell(&self.r_au, &self.z_au, &self.coeffs, self.kind, cell, r_au)
     }
 }
 
@@ -658,6 +612,67 @@ fn power_law_origin_limit(z0_au: f64, r0_au: f64, p: f64) -> (f64, f64) {
         (0.0, 0.0)
     } else {
         (0.0, z0_au.signum() * f64::INFINITY)
+    }
+}
+
+pub(crate) fn tabulated_coeffs(xs: &[f64], ys: &[f64], kind: TabulatedKind) -> Vec<f64> {
+    match kind {
+        TabulatedKind::Linear => Vec::new(),
+        TabulatedKind::CubicSpline => natural_cubic_second_derivatives(xs, ys),
+        TabulatedKind::Pchip => pchip_nodal_slopes(xs, ys),
+    }
+}
+
+pub(crate) fn eval_tabulated_cell(
+    xs: &[f64],
+    ys: &[f64],
+    coeffs: &[f64],
+    kind: TabulatedKind,
+    cell: usize,
+    x: f64,
+) -> (f64, f64) {
+    let x0 = xs[cell];
+    let x1 = xs[cell + 1];
+    let y0 = ys[cell];
+    let y1 = ys[cell + 1];
+    let step = x1 - x0;
+
+    match kind {
+        TabulatedKind::Linear => {
+            let slope = (y1 - y0) / step;
+            (y0 + slope * (x - x0), slope)
+        }
+        TabulatedKind::CubicSpline => {
+            let weight_lo = (x1 - x) / step;
+            let weight_hi = (x - x0) / step;
+            let y2_lo = coeffs[cell];
+            let y2_hi = coeffs[cell + 1];
+            let value = weight_lo * y0
+                + weight_hi * y1
+                + ((weight_lo * weight_lo * weight_lo - weight_lo) * y2_lo
+                    + (weight_hi * weight_hi * weight_hi - weight_hi) * y2_hi)
+                    * (step * step / 6.0);
+            let slope = (y1 - y0) / step
+                - ((3.0 * weight_lo * weight_lo - 1.0) * y2_lo
+                    - (3.0 * weight_hi * weight_hi - 1.0) * y2_hi)
+                    * (step / 6.0);
+            (value, slope)
+        }
+        TabulatedKind::Pchip => {
+            let frac = (x - x0) / step;
+            let one_minus_frac = 1.0 - frac;
+            let d0 = coeffs[cell];
+            let d1 = coeffs[cell + 1];
+            let h00 = (1.0 + 2.0 * frac) * one_minus_frac * one_minus_frac;
+            let h10 = frac * one_minus_frac * one_minus_frac;
+            let h01 = frac * frac * (3.0 - 2.0 * frac);
+            let h11 = frac * frac * (frac - 1.0);
+            let value = h00 * y0 + h10 * step * d0 + h01 * y1 + h11 * step * d1;
+            let slope = (6.0 * frac * one_minus_frac / step) * (y1 - y0)
+                + (3.0 * frac * frac - 4.0 * frac + 1.0) * d0
+                + frac * (3.0 * frac - 2.0) * d1;
+            (value, slope)
+        }
     }
 }
 
